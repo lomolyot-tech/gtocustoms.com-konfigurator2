@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTO Customs – Konfigurator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--black:#0a0a0a;--dark:#111;--mid:#181818;--mid2:#202020;--orange:#e86a1a;--orange-light:#ff8533;--white:#f0ece4;--grey:#555;}
+body{background:var(--black);color:var(--white);font-family:'Open Sans',sans-serif;min-height:100vh;}
+
+header{background:var(--dark);border-bottom:1px solid rgba(232,106,26,0.25);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.logo{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:0.15em;color:var(--orange);}
+.logo span{color:var(--white);}
+.badge{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(232,106,26,0.7);border:1px solid rgba(232,106,26,0.25);padding:0.25rem 0.6rem;}
+
+.layout{display:grid;grid-template-columns:1fr 340px;min-height:calc(100vh - 60px);}
+.main{padding:2rem;overflow-y:auto;}
+.sidebar{background:var(--dark);border-left:1px solid rgba(232,106,26,0.15);padding:1.5rem;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;display:flex;flex-direction:column;gap:0;}
+
+/* STEPS */
+.step{margin-bottom:2.2rem;}
+.step-head{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;}
+.step-num{font-family:'Oswald',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;color:var(--orange);border:1px solid rgba(232,106,26,0.35);width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-title{font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;}
+.step-divider{height:1px;background:linear-gradient(90deg,rgba(232,106,26,0.3),transparent);margin-bottom:1.2rem;}
+
+/* OPTION CARDS */
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.6rem;}
+.opt-grid.wide{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
+.opt{background:var(--mid);border:1px solid rgba(255,255,255,0.05);padding:1rem 0.9rem;cursor:pointer;transition:all 0.18s;position:relative;text-align:center;}
+.opt:hover{border-color:rgba(232,106,26,0.35);background:var(--mid2);}
+.opt.selected{border-color:var(--orange);background:rgba(232,106,26,0.07);}
+.opt.selected::after{content:'✓';position:absolute;top:5px;right:7px;color:var(--orange);font-size:0.7rem;font-weight:700;}
+.opt-swatch{width:32px;height:32px;border-radius:2px;margin:0 auto 0.6rem;border:1px solid rgba(255,255,255,0.1);}
+.opt-icon{font-size:1.6rem;margin-bottom:0.5rem;}
+.opt-name{font-family:'Oswald',sans-serif;font-size:0.82rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--white);margin-bottom:0.2rem;}
+.opt-sub{font-size:0.68rem;color:var(--grey);line-height:1.4;}
+.opt-price{font-family:'Oswald',sans-serif;font-size:0.8rem;color:var(--orange);margin-top:0.4rem;}
+
+/* TOGGLE LIST */
+.toggle-list{display:flex;flex-direction:column;gap:0.5rem;}
+.tog{display:flex;align-items:center;justify-content:space-between;background:var(--mid);border:1px solid rgba(255,255,255,0.05);padding:0.8rem 1rem;cursor:pointer;transition:all 0.18s;}
+.tog:hover{border-color:rgba(232,106,26,0.3);}
+.tog.selected{border-color:var(--orange);background:rgba(232,106,26,0.07);}
+.tog-left{display:flex;align-items:center;gap:0.75rem;}
+.tog-icon{font-size:1.2rem;}
+.tog-name{font-size:0.85rem;font-weight:600;}
+.tog-sub{font-size:0.7rem;color:var(--grey);margin-top:0.1rem;}
+.tog-right{display:flex;align-items:center;gap:0.6rem;}
+.tog-price{font-family:'Oswald',sans-serif;font-size:0.82rem;color:var(--orange);}
+.tog-check{width:18px;height:18px;border:1px solid rgba(232,106,26,0.4);display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--orange);flex-shrink:0;}
+.tog.selected .tog-check{background:var(--orange);color:#fff;}
+
+/* SIDEBAR */
+.sb-title{font-family:'Oswald',sans-serif;font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--grey);margin-bottom:1rem;}
+.sb-sec{margin-bottom:1.2rem;}
+.sb-label{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,106,26,0.55);margin-bottom:0.35rem;}
+.sb-val{font-size:0.82rem;color:var(--white);line-height:1.5;}
+.sb-val.empty{color:#333;font-style:italic;}
+.price-box{background:rgba(232,106,26,0.07);border:1px solid rgba(232,106,26,0.2);padding:1rem;margin:1rem 0;}
+.pr{display:flex;justify-content:space-between;font-size:0.77rem;color:var(--grey);margin-bottom:0.3rem;}
+.pr.total{color:var(--white);font-weight:600;border-top:1px solid rgba(232,106,26,0.18);padding-top:0.5rem;margin-top:0.5rem;}
+.pr.total .v{font-family:'Oswald',sans-serif;font-size:1.3rem;color:var(--orange);}
+.btn-order{width:100%;background:var(--orange);color:#fff;border:none;font-family:'Oswald',sans-serif;font-size:0.82rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;padding:0.85rem;cursor:pointer;transition:background 0.2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+.btn-order:hover{background:var(--orange-light);}
+.btn-reset{width:100%;background:transparent;color:var(--grey);border:1px solid rgba(255,255,255,0.07);font-family:inherit;font-size:0.72rem;padding:0.55rem;cursor:pointer;margin-top:0.4rem;transition:color 0.2s;}
+.btn-reset:hover{color:var(--white);}
+.sb-note{font-size:0.67rem;color:#333;line-height:1.6;margin-top:0.8rem;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:100;align-items:center;justify-content:center;padding:1rem;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--dark);border:1px solid rgba(232,106,26,0.3);padding:2rem;max-width:520px;width:100%;}
+.modal h2{font-family:'Oswald',sans-serif;font-size:1.3rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--orange);margin-bottom:0.4rem;}
+.modal p{font-size:0.82rem;color:var(--grey);margin-bottom:1.2rem;line-height:1.6;}
+.modal pre{background:var(--mid);border:1px solid rgba(232,106,26,0.12);padding:1rem;font-size:0.75rem;color:var(--white);white-space:pre-wrap;line-height:1.7;margin-bottom:1.2rem;font-family:monospace;max-height:300px;overflow-y:auto;}
+.modal-btns{display:flex;gap:0.6rem;}
+.btn-copy{flex:1;background:var(--orange);color:#fff;border:none;font-family:'Oswald',sans-serif;font-size:0.78rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.7rem;cursor:pointer;}
+.btn-close{flex:1;background:transparent;color:var(--grey);border:1px solid rgba(255,255,255,0.1);font-family:inherit;font-size:0.78rem;padding:0.7rem;cursor:pointer;}
+
+@media(max-width:720px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;border-left:none;border-top:1px solid rgba(232,106,26,0.15);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GTO <span>CUSTOMS</span></div>
+  <div class="badge">✦ Board-Konfigurator</div>
+</header>
+
+<div class="layout">
+<div class="main">
+
+<!-- 01 MODELL -->
+<div class="step">
+  <div class="step-head"><div class="step-num">01</div><div class="step-title">Modell & Größe</div></div>
+  <div class="step-divider"></div>
+  <div class="opt-grid">
+    <div class="opt" onclick="sel('model','rebel',499,this)">
+      <div class="opt-icon">🎸</div>
+      <div class="opt-name">The Rebel</div>
+      <div class="opt-sub">400 mm · Kompakt<br>Für Puristen & Minimalisten</div>
+      <div class="opt-price">ab 499 €</div>
+    </div>
+    <div class="opt" onclick="sel('model','artist',699,this)">
+      <div class="opt-icon">🎨</div>
+      <div class="opt-name">The Artist</div>
+      <div class="opt-sub">600 mm · Mittelgroß<br>Form & Funktion</div>
+      <div class="opt-price">ab 699 €</div>
+    </div>
+    <div class="opt" onclick="sel('model','commander',899,this)">
+      <div class="opt-icon">👑</div>
+      <div class="opt-name">The Commander</div>
+      <div class="opt-sub">800 mm · Groß<br>Bühne & umfangreiche Setups</div>
+      <div class="opt-price">ab 899 €</div>
+    </div>
+  </div>
+</div>
+
+<!-- 02 ZWEITE EBENE -->
+<div class="step">
+  <div class="step-head"><div class="step-num">02</div><div class="step-title">Zweite Ebene</div></div>
+  <div class="step-divider"></div>
+  <div class="opt-grid wide">
+    <div class="opt" onclick="sel('deck','none',0,this)">
+      <div class="opt-icon">▭</div>
+      <div class="opt-name">Keine</div>
+      <div class="opt-sub">Einstöckiges Board</div>
+      <div class="opt-price">inklusive</div>
+    </div>
+    <div class="opt" onclick="sel('deck','modular',199,this)">
+      <div class="opt-icon">🔲</div>
+      <div class="opt-name">Modular</div>
+      <div class="opt-sub">Auf-/abklappbar oder entnehmbar</div>
+      <div class="opt-price">+199 €</div>
+    </div>
+    <div class="opt" onclick="sel('deck','fixed',139,this)">
+      <div class="opt-icon">⬛</div>
+      <div class="opt-name">Fest</div>
+      <div class="opt-sub">Feste zweite Ebene</div>
+      <div class="opt-price">+139 €</div>
+    </div>
+  </div>
+</div>
+
+<!-- 03 TOLEX -->
+<div class="step">
+  <div class="step-head"><div class="step-num">03</div><div class="step-title">Tolex & Oberfläche</div></div>
+  <div class="step-divider"></div>
+  <div class="opt-grid">
+    <div class="opt" onclick="sel('tolex','marshall_black',0,this)">
+      <div class="opt-swatch" style="background:#111;"></div>
+      <div class="opt-name">Schwarz</div>
+      <div class="opt-sub">Marshall / Mesa Style</div>
+      <div class="opt-price">inklusive</div>
+    </div>
+    <div class="opt" onclick="sel('tolex','orange',39,this)">
+      <div class="opt-swatch" style="background:#e86a1a;"></div>
+      <div class="opt-name">Orange</div>
+      <div class="opt-sub">Orange Amps Style</div>
+      <div class="opt-price">+39 €</div>
+    </div>
+    <div class="opt" onclick="sel('tolex','jubilee_grey',39,this)">
+      <div class="opt-swatch" style="background:#8a8a8a;"></div>
+      <div class="opt-name">Silbergrau</div>
+      <div class="opt-sub">Marshall Jubilee Style</div>
+      <div class="opt-price">+39 €</div>
+    </div>
+    <div class="opt" onclick="sel('tolex','vox_black',39,this)">
+      <div class="opt-swatch" style="background:#1a1a1a;border:1px solid #333;background-image:repeating-linear-gradient(45deg,#222 0px,#222 2px,#1a1a1a 2px,#1a1a1a 6px);"></div>
+      <div class="opt-name">Schwarz Rautenstruktur</div>
+      <div class="opt-sub">Vox Style</div>
+      <div class="opt-price">+39 €</div>
+    </div>
+    <div class="opt" onclick="sel('tolex','tweed',49,this)">
+      <div class="opt-swatch" style="background:#c8a96e;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.08) 0px,rgba(0,0,0,0.08) 1px,transparent 1px,transparent 4px);"></div>
+      <div class="opt-name">Tweed</div>
+      <div class="opt-sub">Fender Style, vintage</div>
+      <div class="opt-price">+49 €</div>
+    </div>
+    <div class="opt" onclick="sel('tolex','custom',0,this)">
+      <div class="opt-swatch" style="background:linear-gradient(135deg,#e86a1a,#1a3a8b,#cc2222,#2a8b1a);"></div>
+      <div class="opt-name">Custom</div>
+      <div class="opt-sub">Wunschfarbe anfragen</div>
+      <div class="opt-price">auf Anfrage</div>
+    </div>
+  </div>
+</div>
+
+<!-- 04 KEDER -->
+<div class="step">
+  <div class="step-head"><div class="step-num">04</div><div class="step-title">Keder</div></div>
+  <div class="step-divider"></div>
+  <div class="opt-grid">
+    <div class="opt" onclick="sel('keder','none',0,this)">
+      <div class="opt-swatch" style="background:transparent;border:1px dashed #333;"></div>
+      <div class="opt-name">Kein Keder</div>
+      <div class="opt-sub">Puristische Optik</div>
+      <div class="opt-price">inklusive</div>
+    </div>
+    <div class="opt" onclick="sel('keder','white',19,this)">
+      <div class="opt-swatch" style="background:#f0ece4;"></div>
+      <div class="opt-name">Weiß</div>
+      <div class="opt-sub">Kontrastreicher Akzent</div>
+      <div class="opt-price">+19 €</div>
+    </div>
+    <div class="opt" onclick="sel('keder','black',19,this)">
+      <div class="opt-swatch" style="background:#111;border:1px solid #333;"></div>
+      <div class="opt-name">Schwarz</div>
+      <div class="opt-sub">Klassisch & dezent</div>
+      <div class="opt-price">+19 €</div>
+    </div>
+    <div class="opt" onclick="sel('keder','gold',29,this)">
+      <div class="opt-swatch" style="background:#c9a84c;"></div>
+      <div class="opt-name">Gold</div>
+      <div class="opt-sub">Edler Akzent</div>
+      <div class="opt-price">+29 €</div>
+    </div>
+    <div class="opt" onclick="sel('keder','custom',0,this)">
+      <div class="opt-swatch" style="background:linear-gradient(90deg,#e86a1a,#c9a84c,#f0ece4);"></div>
+      <div class="opt-name">Custom</div>
+      <div class="opt-sub">Wunschfarbe anfragen</div>
+      <div class="opt-price">auf Anfrage</div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 ECKEN -->
+<div class="step">
+  <div class="step-head"><div class="step-num">05</div><div class="step-title">Ecken</div></div>
+  <div class="step-divider"></div>
+  <div class="opt-grid">
+    <div class="opt" onclick="sel('ecken','plastic_black',0,this)">
+      <div class="opt-icon">◼</div>
+      <div class="opt-name">Schwarz Plastik</div>
+      <div class="opt-sub">Standard, robust</div>
+      <div class="opt-price">inklusive</div>
+    </div>
+    <div class="opt" onclick="sel('ecken','nickel',44,this)">
+      <div class="opt-icon" style="color:#c8c8c8;">◼</div>
+      <div class="opt-name">Silber Nickel</div>
+      <div class="opt-sub">Metallic, zeitlos</div>
+      <div class="opt-price">+44 €</div>
+    </div>
+    <div class="opt" onclick="sel('ecken','chrome',59,this)">
+      <div class="opt-icon" style="color:#e8e8e8;">◼</div>
+      <div class="opt-name">Chrom</div>
+      <div class="opt-sub">Hochglanz, premium</div>
+      <div class="opt-price">+59 €</div>
+    </div>
+    <div class="opt" onclick="sel('ecken','leather',69,this)">
+      <div class="opt-icon">🟫</div>
+      <div class="opt-name">Leder</div>
+      <div class="opt-sub">Vintage & hochwertig</div>
+      <div class="opt-price">+69 €</div>
+    </div>
+  </div>
+</div>
+
+<!-- 06 GRIFF -->
+<div class="step">
+  <div class="step-head"><div class="step-num">06</div><div class="step-title">Griff</div></div>
+  <div class="step-divider"></div>
+  <div class="opt-grid wide">
+    <div class="opt" onclick="sel('griff','marshall',0,this)">
+      <div class="opt-icon">🎸</div>
+      <div class="opt-name">Marshall Style</div>
+      <div class="opt-sub">Klassischer schwarzer Ledergriff</div>
+      <div class="opt-price">inklusive</div>
+    </div>
+    <div class="opt" onclick="sel('griff','mesa',29,this)">
+      <div class="opt-icon">🤎</div>
+      <div class="opt-name">Mesa Style</div>
+      <div class="opt-sub">Gewobener Rattan-Look</div>
+      <div class="opt-price">+29 €</div>
+    </div>
+    <div class="opt" onclick="sel('griff','vox',29,this)">
+      <div class="opt-icon">🖤</div>
+      <div class="opt-name">Vox Style</div>
+      <div class="opt-sub">Schmaler, eleganter Griff</div>
+      <div class="opt-price">+29 €</div>
+    </div>
+    <div class="opt" onclick="sel('griff','fender',29,this)">
+      <div class="opt-icon">🤍</div>
+      <div class="opt-name">Fender Style</div>
+      <div class="opt-sub">Tweed / Hellbeige</div>
+      <div class="opt-price">+29 €</div>
+    </div>
+    <div class="opt" onclick="sel('griff','custom',0,this)">
+      <div class="opt-icon">✏️</div>
+      <div class="opt-name">Custom</div>
+      <div class="opt-sub">Wunschgriff anfragen</div>
+      <div class="opt-price">auf Anfrage</div>
+    </div>
+  </div>
+</div>
+
+<!-- 07 VERSCHLUSS -->
+<div class="step">
+  <div class="step-head"><div class="step-num">07</div><div class="step-title">Verschluss / Clips</div></div>
+  <div class="step-divider"></div>
+  <div class="opt-grid">
+    <div class="opt" onclick="sel('verschluss','silber',0,this)">
+      <div class="opt-swatch" style="background:#c8c8c8;"></div>
+      <div class="opt-name">Silber</div>
+      <div class="opt-sub">Standard, zeitlos</div>
+      <div class="opt-price">inklusive</div>
+    </div>
+    <div class="opt" onclick="sel('verschluss','schwarz',19,this)">
+      <div class="opt-swatch" style="background:#222;border:1px solid #444;"></div>
+      <div class="opt-name">Schwarz</div>
+      <div class="opt-sub">Dezent & modern</div>
+      <div class="opt-price">+19 €</div>
+    </div>
+    <div class="opt" onclick="sel('verschluss','gold',24,this)">
+      <div class="opt-swatch" style="background:#c9a84c;"></div>
+      <div class="opt-name">Gold</div>
+      <div class="opt-sub">Premium & edel</div>
+      <div class="opt-price">+24 €</div>
+    </div>
+  </div>
+</div>
+
+<!-- 08 LOGO & EXTRAS -->
+<div class="step">
+  <div class="step-head"><div class="step-num">08</div><div class="step-title">Logo & Extras</div></div>
+  <div class="step-divider"></div>
+  <div class="toggle-list">
+    <div class="tog" onclick="toggleExtra('logo_gto',60,this)">
+      <div class="tog-left">
+        <div class="tog-icon">🔷</div>
+        <div>
+          <div class="tog-name">GTO Customs Logo in Epoxid</div>
+          <div class="tog-sub">Standard-Emblem, dauerhaft eingegossen – inklusive bei Bestellung</div>
+        </div>
+      </div>
+      <div class="tog-right">
+        <div class="tog-price">inklusive</div>
+        <div class="tog-check">✓</div>
+      </div>
+    </div>
+    <div class="tog" onclick="toggleExtra('logo_led',89,this)">
+      <div class="tog-left">
+        <div class="tog-icon">💡</div>
+        <div>
+          <div class="tog-name">Logo beleuchtet (LED)</div>
+          <div class="tog-sub">Hintergrundbeleuchtung im Epoxid-Emblem</div>
+        </div>
+      </div>
+      <div class="tog-right">
+        <div class="tog-price">+89 €</div>
+        <div class="tog-check">✓</div>
+      </div>
+    </div>
+    <div class="tog" onclick="toggleExtra('custom_epoxid',59,this)">
+      <div class="tog-left">
+        <div class="tog-icon">✍️</div>
+        <div>
+          <div class="tog-name">Custom Name / Schriftzug in Epoxid</div>
+          <div class="tog-sub">Dein Name, Bandname oder individueller Text</div>
+        </div>
+      </div>
+      <div class="tog-right">
+        <div class="tog-price">+59 €</div>
+        <div class="tog-check">✓</div>
+      </div>
+    </div>
+    <div class="tog" onclick="toggleExtra('patchbox',89,this)">
+      <div class="tog-left">
+        <div class="tog-icon">🔌</div>
+        <div>
+          <div class="tog-name">Patchbox</div>
+          <div class="tog-sub">Integrierte Patch-Buchsenleiste</div>
+        </div>
+      </div>
+      <div class="tog-right">
+        <div class="tog-price">+89 €</div>
+        <div class="tog-check">✓</div>
+      </div>
+    </div>
+    <div class="tog" onclick="toggleExtra('power_in',49,this)">
+      <div class="tog-left">
+        <div class="tog-icon">⚡</div>
+        <div>
+          <div class="tog-name">Power-In Buchse</div>
+          <div class="tog-sub">Integrierter Stromanschluss</div>
+        </div>
+      </div>
+      <div class="tog-right">
+        <div class="tog-price">+49 €</div>
+        <div class="tog-check">✓</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-title">Deine Konfiguration</div>
+
+  <div class="sb-sec"><div class="sb-label">Modell</div><div class="sb-val empty" id="s-model">Noch nicht gewählt</div></div>
+  <div class="sb-sec"><div class="sb-label">Zweite Ebene</div><div class="sb-val empty" id="s-deck">Noch nicht gewählt</div></div>
+  <div class="sb-sec"><div class="sb-label">Tolex</div><div class="sb-val empty" id="s-tolex">Noch nicht gewählt</div></div>
+  <div class="sb-sec"><div class="sb-label">Keder</div><div class="sb-val empty" id="s-keder">Noch nicht gewählt</div></div>
+  <div class="sb-sec"><div class="sb-label">Ecken</div><div class="sb-val empty" id="s-ecken">Noch nicht gewählt</div></div>
+  <div class="sb-sec"><div class="sb-label">Griff</div><div class="sb-val empty" id="s-griff">Noch nicht gewählt</div></div>
+  <div class="sb-sec"><div class="sb-label">Verschluss</div><div class="sb-val empty" id="s-verschluss">Noch nicht gewählt</div></div>
+  <div class="sb-sec"><div class="sb-label">Extras</div><div class="sb-val empty" id="s-extras">Keine</div></div>
+
+  <div class="price-box">
+    <div class="pr"><span>Basispreis</span><span id="p-base">– €</span></div>
+    <div class="pr"><span>Zweite Ebene</span><span id="p-deck">0 €</span></div>
+    <div class="pr"><span>Tolex</span><span id="p-tolex">0 €</span></div>
+    <div class="pr"><span>Keder</span><span id="p-keder">0 €</span></div>
+    <div class="pr"><span>Ecken</span><span id="p-ecken">0 €</span></div>
+    <div class="pr"><span>Griff</span><span id="p-griff">0 €</span></div>
+    <div class="pr"><span>Verschluss</span><span id="p-verschluss">0 €</span></div>
+    <div class="pr"><span>Extras</span><span id="p-extras">0 €</span></div>
+    <div class="pr total"><span>Gesamt ca.</span><span class="v" id="p-total">– €</span></div>
+  </div>
+
+  <button class="btn-order" onclick="openModal()">Anfrage senden ›</button>
+  <button class="btn-reset" onclick="location.reload()">↺ Neu konfigurieren</button>
+
+  <div class="sb-note">✦ Alle Preise sind Richtwerte inkl. MwSt.<br>✦ Finale Preise nach individueller Beratung<br>✦ Handgefertigt in Deutschland</div>
+</div>
+</div><!-- /layout -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>Anfrage senden</h2>
+    <p>Kopiere deine Konfiguration und sende sie per E-Mail oder WhatsApp an GTO Customs. Wir melden uns innerhalb von 24 Stunden mit einem individuellen Angebot.</p>
+    <pre id="modal-text"></pre>
+    <div class="modal-btns">
+      <a id="btn-mail" href="#" class="btn-copy" style="text-decoration:none;text-align:center;">E-Mail senden ›</a>
+      <button class="btn-copy" onclick="copyText()" style="background:var(--mid);border:1px solid rgba(232,106,26,0.3);">Text kopieren</button>
+      <button class="btn-close" onclick="closeModal()">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  model:{name:'',price:0}, deck:{name:'',price:0},
+  tolex:{name:'',price:0}, keder:{name:'',price:0},
+  ecken:{name:'',price:0}, griff:{name:'',price:0},
+  verschluss:{name:'',price:0},
+  extras:{}
+};
+
+const labels = {
+  model:    {rebel:'The Rebel (400 mm)', artist:'The Artist (600 mm)', commander:'The Commander (800 mm)'},
+  deck:     {none:'Keine zweite Ebene', modular:'Modular (auf-/abklappbar)', fixed:'Fest'},
+  tolex:    {marshall_black:'Schwarz (Marshall/Mesa)', orange:'Orange (Orange Amps)', jubilee_grey:'Silbergrau (Marshall Jubilee)', vox_black:'Schwarz Rautenstruktur (Vox)', tweed:'Tweed (Fender)', custom:'Custom Farbe (auf Anfrage)'},
+  keder:    {none:'Kein Keder', white:'Weiß', black:'Schwarz', gold:'Gold', custom:'Custom (auf Anfrage)'},
+  ecken:    {plastic_black:'Schwarz Plastik', nickel:'Silber Nickel', chrome:'Chrom', leather:'Leder'},
+  griff:    {marshall:'Marshall Style', mesa:'Mesa Style', vox:'Vox Style', fender:'Fender Style', custom:'Custom (auf Anfrage)'},
+  verschluss:{silber:'Silber', schwarz:'Schwarz', gold:'Gold'},
+};
+const extraLabels = {logo_gto:'GTO Logo in Epoxid', logo_led:'Logo beleuchtet (LED)', custom_epoxid:'Custom Name/Schriftzug in Epoxid', patchbox:'Patchbox', power_in:'Power-In Buchse'};
+
+function sel(key, val, price, el) {
+  el.closest('.opt-grid').querySelectorAll('.opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  state[key] = {name: labels[key][val] || val, price};
+  const sEl = document.getElementById('s-'+key);
+  const pEl = document.getElementById('p-'+key);
+  const priceStr = price === 0 ? (val==='custom'?'auf Anfrage':'inklusive') : '+'+price+' €';
+  sEl.textContent = (labels[key][val]||val) + ' – ' + priceStr;
+  sEl.classList.remove('empty');
+  if(key==='model') document.getElementById('p-base').textContent = price+' €';
+  else if(pEl) pEl.textContent = price+' €';
+  updateTotal();
+}
+
+function toggleExtra(key, price, el) {
+  if(state.extras[key]) {
+    delete state.extras[key];
+    el.classList.remove('selected');
+  } else {
+    state.extras[key] = price;
+    el.classList.add('selected');
+  }
+  const names = Object.keys(state.extras).map(k=>extraLabels[k]).join(', ');
+  const total = Object.values(state.extras).reduce((a,b)=>a+b,0);
+  const extEl = document.getElementById('s-extras');
+  extEl.textContent = names || 'Keine';
+  extEl.className = 'sb-val' + (names?'':' empty');
+  document.getElementById('p-extras').textContent = total+' €';
+  updateTotal();
+}
+
+function updateTotal() {
+  const base = state.model.price||0;
+  if(!base){document.getElementById('p-total').textContent='– €';return;}
+  const sum = base
+    + (state.deck.price||0)
+    + (state.tolex.price||0)
+    + (state.keder.price||0)
+    + (state.ecken.price||0)
+    + (state.griff.price||0)
+    + (state.verschluss.price||0)
+    + Object.values(state.extras).reduce((a,b)=>a+b,0);
+  document.getElementById('p-total').textContent = 'ca. '+sum+' €';
+}
+
+function openModal() {
+  if(!state.model.price){alert('Bitte zuerst ein Modell wählen.');return;}
+  const extrasList = Object.keys(state.extras).length
+    ? Object.keys(state.extras).map(k=>'  - '+extraLabels[k]).join('\n')
+    : '  - Keine';
+  const sum = (state.model.price||0)+(state.deck.price||0)+(state.tolex.price||0)+(state.keder.price||0)+(state.ecken.price||0)+(state.griff.price||0)+(state.verschluss.price||0)+Object.values(state.extras).reduce((a,b)=>a+b,0);
+  const txt = `GTO CUSTOMS - BOARD KONFIGURATION
+===================================
+
+MODELL:       ${state.model.name||'-'}
+ZWEITE EBENE: ${state.deck.name||'-'}
+TOLEX:        ${state.tolex.name||'-'}
+KEDER:        ${state.keder.name||'-'}
+ECKEN:        ${state.ecken.name||'-'}
+GRIFF:        ${state.griff.name||'-'}
+VERSCHLUSS:   ${state.verschluss.name||'-'}
+
+EXTRAS:
+${extrasList}
+
+PREISSCHAETZUNG:
+  Basispreis:    ${state.model.price||0} EUR
+  Zweite Ebene:  ${state.deck.price||0} EUR
+  Tolex:         ${state.tolex.price||0} EUR
+  Keder:         ${state.keder.price||0} EUR
+  Ecken:         ${state.ecken.price||0} EUR
+  Griff:         ${state.griff.price||0} EUR
+  Verschluss:    ${state.verschluss.price||0} EUR
+  Extras:        ${Object.values(state.extras).reduce((a,b)=>a+b,0)} EUR
+  -------------------------
+  GESAMT ca.:    ${sum} EUR
+
+Ich freue mich auf euer individuelles Angebot!`;
+  document.getElementById('modal-text').textContent = txt;
+  document.getElementById('modal').classList.add('open');
+  // Prepare mailto
+  const subject = encodeURIComponent('GTO Customs – Board Konfiguration');
+  const body = encodeURIComponent(txt);
+  document.getElementById('btn-mail').href = `mailto:info@gtocustoms.de?subject=${subject}&body=${body}`;
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function copyText(){
+  navigator.clipboard.writeText(document.getElementById('modal-text').textContent)
+    .then(()=>{const b=document.querySelector('.btn-copy');b.textContent='✓ Kopiert!';setTimeout(()=>b.textContent='Text kopieren',2000);});
+}
+</script>
+</body>
+</html>
